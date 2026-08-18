@@ -19,13 +19,13 @@ SubAgents 子智能体模块
 - https://docs.langchain.com/oss/python/langchain/agents
 """
 
-from typing import Optional, List, Sequence
+from typing import Optional, List, Sequence, Union
 from langchain.agents import create_agent
 from langchain_core.tools import BaseTool
 from langchain_core.language_models.chat_models import BaseChatModel
 
 from config import settings, get_logger
-from core.models import get_model_string
+from core.models import get_chat_model
 from core.prompts import WRITER_GUIDELINES
 from core.tools.web_search import create_tavily_search_tool
 from core.tools.filesystem import FILESYSTEM_TOOLS
@@ -63,7 +63,7 @@ REPORT_WRITER_PROMPT = (
 # ==================== SubAgent 创建函数 ====================
 
 def create_web_researcher(
-    model: Optional[str] = None,
+    model: Optional[Union[str, BaseChatModel]] = None,
     tools: Optional[Sequence[BaseTool]] = None,
     **kwargs,
 ):
@@ -90,7 +90,7 @@ def create_web_researcher(
     
     # 使用默认模型
     if model is None:
-        model = get_model_string()
+        model = get_chat_model()
     
     # 配置工具：搜索 + 文件系统
     if tools is None:
@@ -124,7 +124,7 @@ def create_web_researcher(
 
 
 def create_doc_analyst(
-    model: Optional[str] = None,
+    model: Optional[Union[str, BaseChatModel]] = None,
     tools: Optional[Sequence[BaseTool]] = None,
     retriever_tool: Optional[BaseTool] = None,
     **kwargs,
@@ -159,7 +159,7 @@ def create_doc_analyst(
     
     # 使用默认模型
     if model is None:
-        model = get_model_string()
+        model = get_chat_model()
     
     # 配置工具：RAG 检索 + 文件系统
     if tools is None:
@@ -191,7 +191,7 @@ def create_doc_analyst(
 
 
 def create_report_writer(
-    model: Optional[str] = None,
+    model: Optional[Union[str, BaseChatModel]] = None,
     tools: Optional[Sequence[BaseTool]] = None,
     **kwargs,
 ):
@@ -222,7 +222,7 @@ def create_report_writer(
     # 使用默认模型（可以使用更强大的模型）
     if model is None:
         # ReportWriter 使用主模型，确保报告质量
-        model = f"openai:{settings.openai_model}"
+        model = get_chat_model()
     
     # 配置工具：只需要文件系统工具
     if tools is None:

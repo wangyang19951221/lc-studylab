@@ -73,23 +73,49 @@ class ChatResponse(BaseModel):
 # ==================== 辅助函数 ====================
 
 DEEP_RESEARCH_KEYWORDS = [
-    "深度", "研究", "趋势", "对比", "分析", "报告", "总结",
-    "未来", "影响", "市场", "发展", "机制", "原理", "workflow",
-    "architecture", "best practice", "最佳实践", "详解", "详述",
-    "react", "hooks", "langchain", "ai", "大模型", "机器学习",
-    "编译器", "架构", "模式", "best practice", "最佳 实践",
-    "使用方法", "介绍", "explain", "how to", "原理", "深入",
+    "深度研究", "研究报告", "趋势分析", "竞品分析", "市场分析",
+    "系统性分析", "全面分析", "调研", "综述", "白皮书",
+    "对比分析", "最佳实践", "架构分析", "深入分析",
+    "research report", "deep research", "comprehensive analysis",
 ]
 
+DEEP_RESEARCH_MODES = {"deep-research"}
 
-def should_use_deep_research(message: str) -> bool:
+PROMPT_MODE_ALIASES = {
+    "basic-agent": "default",
+    "guarded": "default",
+    "rag": "default",
+    "workflow": "default",
+    "deep-research": "research",
+}
+
+
+def normalize_prompt_mode(mode: str) -> str:
+    """
+    将前端页面模式映射为后端提示词模式。
+    """
+    normalized = (mode or "default").strip().lower()
+    return PROMPT_MODE_ALIASES.get(normalized, normalized)
+
+
+def should_use_deep_research(message: str, mode: str = "default") -> bool:
     """
     简单判断问题是否需要深度研究
     """
     if not message:
         return False
+
+    normalized_mode = (mode or "default").strip().lower()
+    if normalized_mode in DEEP_RESEARCH_MODES:
+        return True
+
+    if normalized_mode not in {"research", "detailed"}:
+        return False
+
     lower = message.lower()
     if any(keyword in message for keyword in DEEP_RESEARCH_KEYWORDS):
+        return True
+    if any(keyword in lower for keyword in DEEP_RESEARCH_KEYWORDS):
         return True
     if len(message.strip()) >= 80:
         return True
@@ -210,9 +236,11 @@ async def chat(request: ChatRequest) -> ChatResponse:
         tools = get_tools_for_request(request.use_tools, request.use_advanced_tools)
         
         # 创建 Agent
+        prompt_mode = normalize_prompt_mode(request.mode)
+
         agent = create_base_agent(
             tools=tools,
-            prompt_mode=request.mode,
+            prompt_mode=prompt_mode,
             # streaming=False,  # 非流式接口
         )
         
@@ -326,8 +354,10 @@ async def chat_stream(request: ChatRequest):
             # 创建消息提取器
             extractor = MessageExtractor()
 
+            prompt_mode = normalize_prompt_mode(request.mode)
+
             # 如果问题需要深度研究，优先走 DeepResearch 流程
-            if should_use_deep_research(request.message):
+            if should_use_deep_research(request.message, request.mode):
                 logger.info("🧠 触发深度研究流程，交给 DeepResearchAgent 处理")
                 
                 reasoning_event = {
@@ -372,7 +402,7 @@ async def chat_stream(request: ChatRequest):
             # 创建 Agent（启用流式）
             agent = create_base_agent(
                 tools=tools,
-                prompt_mode=request.mode,
+                prompt_mode=prompt_mode,
             )
             
             # 转换对话历史

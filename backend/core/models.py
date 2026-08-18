@@ -11,7 +11,7 @@
 - https://docs.langchain.com/oss/python/langchain/models
 - https://reference.langchain.com/python/langchain/models/
 """
-
+import asyncio
 from typing import Optional, Dict, Any
 from langchain_openai import ChatOpenAI
 from langchain_core.language_models.chat_models import BaseChatModel
@@ -19,7 +19,6 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from config import settings, get_logger
 
 logger = get_logger(__name__)
-
 
 def get_chat_model(
     model_name: Optional[str] = None,

@@ -15,14 +15,14 @@ RAG Agent 的核心特性：
 - https://docs.langchain.com/oss/python/langchain/retrieval
 """
 
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, Union
 from langchain.agents import create_agent
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.language_models.chat_models import BaseChatModel
 
 from config import settings, get_logger
-from core.models import get_chat_model, get_model_string
+from core.models import get_chat_model
 from rag.retrievers import create_retriever_tool
 
 logger = get_logger(__name__)
@@ -54,7 +54,7 @@ DEFAULT_RAG_SYSTEM_PROMPT = """你是一个智能问答助手，专门回答基�
 
 def create_rag_agent(
     retriever: BaseRetriever,
-    model: Optional[str] = None,
+    model: Optional[Union[str, BaseChatModel]] = None,
     system_prompt: Optional[str] = None,
     tool_name: str = "knowledge_base",
     tool_description: Optional[str] = None,
@@ -106,7 +106,7 @@ def create_rag_agent(
     
     # 使用默认模型
     if model is None:
-        model = get_model_string()
+        model = get_chat_model(streaming=streaming)
     
     # 使用默认系统提示词
     if system_prompt is None:

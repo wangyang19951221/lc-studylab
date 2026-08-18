@@ -10,15 +10,15 @@ Tavily 是一个专为 AI Agent 设计的搜索 API，提供高质量的搜索�
 
 from typing import Optional, List, Dict, Any
 from langchain_core.tools import tool
-
+from rich import print
 from config import settings, get_logger
-
+from json import loads
 logger = get_logger(__name__)
 
 
 # 尝试导入新的 Tavily 包，如果失败则使用旧的
 try:
-    from langchain_tavily import TavilySearchResults as TavilySearch
+    from langchain_tavily import TavilySearch
     USING_NEW_TAVILY = True
     logger.info("✅ 使用新的 langchain-tavily 包")
 except ImportError:
@@ -81,7 +81,7 @@ def create_tavily_search_tool(
     # 根据使用的包版本构建参数
     tool_kwargs = {
         "max_results": max_results,
-        "api_key": settings.tavily_api_key,
+        "tavily_api_key": settings.tavily_api_key,
     }
     
     # 新版本的 langchain-tavily 参数不同
@@ -149,7 +149,7 @@ def web_search(query: str) -> str:
         
         # 执行搜索
         results = search_tool.invoke({"query": query})
-        
+        # print(results)
         # 格式化结果
         if not results:
             logger.info("📭 未找到搜索结果")
@@ -157,7 +157,8 @@ def web_search(query: str) -> str:
         
         # 构建格式化的搜索结果
         formatted_results = [f"找到 {len(results)} 条搜索结果：\n"]
-        
+        # results = loads(results)
+        results = results.get("results",[])
         for i, result in enumerate(results, 1):
             # Tavily 返回的结果格式
             title = result.get("title", "无标题")

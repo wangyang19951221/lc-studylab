@@ -8,15 +8,16 @@
 4. 自动格式化为 Pydantic 模型
 """
 
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, Any, List, Union
 from langchain.agents import create_agent
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage
+from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.output_parsers import PydanticOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
 from config import settings, get_logger
-from core.models import get_model_string
+from core.models import get_chat_model
 from core.guardrails import (
     InputValidator,
     OutputValidator,
@@ -54,7 +55,7 @@ SAFE_RAG_SYSTEM_PROMPT = """你是一个智能问答助手，专门回答基于�
 
 def create_safe_rag_agent(
     retriever: BaseRetriever,
-    model: Optional[str] = None,
+    model: Optional[Union[str, BaseChatModel]] = None,
     enable_input_validation: bool = True,
     enable_output_validation: bool = True,
     strict_mode: bool = False,
@@ -115,7 +116,7 @@ def create_safe_rag_agent(
     
     # 使用默认模型
     if model is None:
-        model = get_model_string()
+        model = get_chat_model(streaming=streaming)
     
     # 创建检索器工具
     retriever_tool = create_retriever_tool(

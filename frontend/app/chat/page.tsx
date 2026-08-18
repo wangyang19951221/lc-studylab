@@ -1,12 +1,12 @@
 "use client"
 
-import { ChatExample } from "@/components/chat/chat-example"
+import { ChatPanel } from "@/components/chat/chat-panel"
 import { AppLayout } from "@/components/layout/app-layout"
 
 export default function ChatPage() {
   return (
     <AppLayout>
-      <ChatExample />
+      <ChatPanel />
     </AppLayout>
   )
 }

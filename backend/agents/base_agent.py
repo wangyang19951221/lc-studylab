@@ -103,10 +103,9 @@ class BaseAgent:
         # ==================== 模型初始化 ====================
         # 在 LangChain V1.0.0 中，model 可以是字符串或 BaseChatModel 实例
         if model is None:
-            # 使用默认模型（从配置读取）
-            # create_agent 接受字符串格式，如 "openai:gpt-4o"
-            self.model = f"openai:{settings.openai_model}"
-            logger.info(f"🤖 使用默认模型: {self.model}")
+            # 使用默认模型实例，确保 API Key 和兼容接口 Base URL 来自项目配置。
+            self.model = get_chat_model()
+            logger.info(f"🤖 使用默认模型实例: {settings.openai_model}")
         elif isinstance(model, str):
             # 字符串标识符
             self.model = model
